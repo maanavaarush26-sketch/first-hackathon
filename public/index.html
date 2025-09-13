@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack - Personal Carbon Footprint</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-leaf"></i> EcoTrack</h1>
+                <p>Track your daily carbon footprint and get personalized tips</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Data Collection Form -->
+            <section class="form-section">
+                <div class="card">
+                    <h2><i class="fas fa-clipboard-list"></i> Daily Activity Tracker</h2>
+                    <form id="activityForm" class="activity-form">
+                        <div class="form-group">
+                            <label for="category">
+                                <i class="fas fa-list"></i> Select Activity Category
+                            </label>
+                            <select id="category" name="category" required>
+                                <option value="">Choose a category...</option>
+                                
+                                <!-- TRAVEL OPTIONS -->
+                                <optgroup label="✈️ Travel & Transportation">
+                                    <option value="car-travel">🚗 Car Travel (km)</option>
+                                    <option value="bus-travel">🚌 Bus Travel (km)</option>
+                                    <option value="domestic-flight">✈️ Domestic Flight (km)</option>
+                                    <option value="international-flight">🌍 International Flight (km)</option>
+                                    <option value="gasoline-fuel">⛽ Gasoline (liters)</option>
+                                    <option value="diesel-fuel">🚛 Diesel (liters)</option>
+                                </optgroup>
+                                
+                                <!-- PRODUCTION OPTIONS -->
+                                <optgroup label="🏭 Production & Consumption">
+                                    <option value="beef-production">🥩 Beef Consumption (kg)</option>
+                                    <option value="chicken-production">🍗 Chicken Consumption (kg)</option>
+                                    <option value="pork-production">🥓 Pork Consumption (kg)</option>
+                                    <option value="rice-production">🌾 Rice Consumption (kg)</option>
+                                    <option value="milk-production">🥛 Milk Consumption (kg)</option>
+                                    <option value="cement-production">🏗️ Cement Usage (kg)</option>
+                                    <option value="steel-production">🔨 Steel Usage (kg)</option>
+                                </optgroup>
+                                
+                                <!-- ENERGY OPTIONS -->
+                                <optgroup label="⚡ Energy Consumption">
+                                    <option value="coal-electricity">⚡ Coal-based Electricity (kWh)</option>
+                                    <option value="natural-gas-electricity">🔥 Natural Gas Electricity (kWh)</option>
+                                    <option value="renewable-electricity">☀️ Renewable Electricity (kWh)</option>
+                                    <option value="natural-gas-heating">🌡️ Natural Gas Heating (kWh)</option>
+                                </optgroup>
+                                
+                                <!-- DIET OPTIONS -->
+                                <optgroup label="🍽️ Diet & Lifestyle">
+                                    <option value="meals">🍽️ Meal Type</option>
+                                    <option value="purchases">🛍️ New Purchases</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="amount">
+                                <i class="fas fa-calculator"></i> Amount/Value
+                            </label>
+                            <input type="number" id="amount" name="amount" step="0.1" min="0" placeholder="Enter amount...">
+                            <small id="amountHelp">Select a category to see the required unit</small>
+                        </div>
+
+                        <div class="form-group" id="mealsGroup" style="display: none;">
+                            <label for="meals">
+                                <i class="fas fa-utensils"></i> Meal Type
+                            </label>
+                            <select id="meals" name="meals">
+                                <option value="">Select meal type</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="mixed">Mixed (some meat)</option>
+                                <option value="heavy-meat">Heavy Meat</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="purchasesGroup" style="display: none;">
+                            <label for="purchases">
+                                <i class="fas fa-shopping-bag"></i> New Purchases
+                            </label>
+                            <textarea id="purchases" name="purchases" placeholder="Describe any new items you bought today..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" id="addActivity" class="btn-secondary">
+                                <i class="fas fa-plus"></i> Add Activity
+                            </button>
+                            <button type="button" id="calculateTotal" class="btn-primary">
+                                <i class="fas fa-calculator"></i> Calculate Total
+                            </button>
+                        </div>
+                        
+                        <div id="activityList" class="activity-list" style="display: none;">
+                            <h3><i class="fas fa-list"></i> Your Activities</h3>
+                            <div id="activitiesContainer"></div>
+                            <button type="button" id="finalizeActivities" class="btn-primary">
+                                <i class="fas fa-calculator"></i> Calculate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Dashboard -->
+            <section class="dashboard-section">
+                <div class="dashboard-grid">
+                    <!-- Today's Total -->
+                    <div class="card dashboard-card">
+                        <h3><i class="fas fa-chart-pie"></i> Today's Carbon Footprint</h3>
+                        <div class="carbon-display">
+                            <div class="carbon-number" id="todayCO2">0.0</div>
+                            <div class="carbon-unit">kg CO₂</div>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="progress-label">
+                                <span id="progressText">0%</span> of daily target (5 kg)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Chat Assistant -->
+                    <div class="card dashboard-card chat-card">
+                        <div class="chat-header">
+                            <h3><i class="fas fa-robot"></i> Eco AI Assistant</h3>
+                            <div class="chat-status">
+                                <span class="status-indicator online"></span>
+                                <span class="status-text">Online</span>
+                            </div>
+                        </div>
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="message ai-message">
+                                    <div class="message-avatar">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div class="message-content">
+                                        <p>Hi! I'm your Eco AI Assistant. I can help you reduce your carbon footprint with personalized tips. Ask me anything about your daily activities or environmental impact!</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-input-container">
+                                <div class="quick-actions">
+                                    <button class="quick-action-btn" data-message="How can I reduce my transport emissions?">
+                                        <i class="fas fa-car"></i> Transport
+                                    </button>
+                                    <button class="quick-action-btn" data-message="Give me energy saving tips">
+                                        <i class="fas fa-bolt"></i> Energy
+                                    </button>
+                                    <button class="quick-action-btn" data-message="What about my diet?">
+                                        <i class="fas fa-utensils"></i> Diet
+                                    </button>
+                                </div>
+                                <div class="chat-input-wrapper">
+                                    <input type="text" id="chatInput" placeholder="Ask me about reducing your carbon footprint..." maxlength="500">
+                                    <button id="sendMessage" class="send-btn">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Satellite Image Analysis -->
+                    <div class="card dashboard-card analysis-card">
+                        <div class="analysis-header">
+                            <h3><i class="fas fa-satellite"></i> Satellite Analysis</h3>
+                            <div class="analysis-status">
+                                <span class="status-indicator" id="serverStatusIndicator"></span>
+                                <span class="status-text" id="serverStatusText">Checking...</span>
+                            </div>
+                        </div>
+                        <div class="analysis-container">
+                            <div class="upload-section">
+                                <div class="upload-area" id="uploadArea">
+                                    <div class="upload-content">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <h4>Upload Satellite Image</h4>
+                                        <p>Drop your satellite image here or click to browse</p>
+                                        <input type="file" id="satelliteImageInput" accept="image/*" style="display: none;">
+                                        <button class="btn-secondary" onclick="document.getElementById('satelliteImageInput').click()">
+                                            <i class="fas fa-folder-open"></i> Choose File
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="analysis-results" id="analysisResults" style="display: none;">
+                                <div class="results-header">
+                                    <h4><i class="fas fa-chart-bar"></i> Analysis Results</h4>
+                                </div>
+                                <div class="results-content">
+                                    <div class="result-item">
+                                        <div class="result-label">Land Use Type:</div>
+                                        <div class="result-value" id="landUseType">-</div>
+                                    </div>
+                                    <div class="result-item">
+                                        <div class="result-label">Sustainability Score:</div>
+                                        <div class="result-value" id="sustainabilityScore">-</div>
+                                    </div>
+                                    <div class="result-item">
+                                        <div class="result-label">Grade:</div>
+                                        <div class="result-value" id="sustainabilityGrade">-</div>
+                                    </div>
+                                    <div class="result-item">
+                                        <div class="result-label">Carbon Impact:</div>
+                                        <div class="result-value" id="carbonImpact">-</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="environmental-factors">
+                                    <h5><i class="fas fa-leaf"></i> Environmental Factors</h5>
+                                    <div class="factors-grid" id="environmentalFactors">
+                                        <!-- Factors will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                                
+                                <div class="recommendations-section">
+                                    <h5><i class="fas fa-lightbulb"></i> Recommendations</h5>
+                                    <div class="recommendations-list" id="recommendationsList">
+                                        <!-- Recommendations will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="analysis-actions">
+                                <button id="analyzeImage" class="btn-primary" style="display: none;">
+                                    <i class="fas fa-search"></i> Analyze Image
+                                </button>
+                                <button id="clearAnalysis" class="btn-secondary" style="display: none;">
+                                    <i class="fas fa-trash"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historical Chart -->
+                    <div class="card dashboard-card chart-card">
+                        <h3><i class="fas fa-chart-line"></i> Carbon Emission Trend</h3>
+                        <div class="chart-container">
+                            <canvas id="carbonChart"></canvas>
+                        </div>
+                        <div style="text-align: center; margin-top: 10px;">
+                            <button onclick="ecoTrack.testChartCreation()" class="btn-secondary" style="font-size: 12px; padding: 5px 10px;">
+                                <i class="fas fa-bug"></i> Test Chart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 EcoTrack. Help save the planet, one day at a time.</p>
+        </footer>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module" src="firebase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

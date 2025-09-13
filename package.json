@@ -1,0 +1,21 @@
+{
+  "name": "ecotrack",
+  "version": "1.0.0",
+  "description": "Personal Carbon Footprint MVP",
+  "main": "index.js",
+  "scripts": {
+    "dev": "firebase serve",
+    "build": "echo 'Build complete'",
+    "deploy": "firebase deploy"
+  },
+  "dependencies": {
+    "firebase": "^10.7.1",
+    "chart.js": "^4.4.0"
+  },
+  "devDependencies": {
+    "firebase-tools": "^13.0.0"
+  },
+  "keywords": ["carbon", "footprint", "environment", "tracking"],
+  "author": "EcoTrack Team",
+  "license": "MIT"
+}
